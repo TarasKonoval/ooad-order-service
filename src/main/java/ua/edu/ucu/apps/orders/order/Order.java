@@ -18,6 +18,7 @@ public class Order {
     private Delivery delivery;
     private OrderStatus status = OrderStatus.NEW;
     private String trackingNote;
+    private final List<OrderObserver> observers = new ArrayList<>();
 
     public long getId() {
         return id;
@@ -56,14 +57,16 @@ public class Order {
     }
 
     public void subscribe(OrderObserver observer) {
-        throw new UnsupportedOperationException("TODO");
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
     }
 
     public void unsubscribe(OrderObserver observer) {
-        throw new UnsupportedOperationException("TODO");
+        observers.remove(observer);
     }
 
-    /** Pays, then delivers. Returns false if the payment is declined. */
+    /** Pays, then delivers, notifying observers of each status. Returns false if the payment is declined. */
     public boolean processOrder() {
         if (payment == null || delivery == null) {
             throw new IllegalStateException("set both a payment and a delivery strategy first");
@@ -83,5 +86,13 @@ public class Order {
 
     private void setStatus(OrderStatus newStatus) {
         this.status = newStatus;
+        notifyObservers();
+    }
+
+    private void notifyObservers() {
+        // a copy, so an observer may unsubscribe itself while being notified
+        for (OrderObserver observer : List.copyOf(observers)) {
+            observer.update(this, status);
+        }
     }
 }
