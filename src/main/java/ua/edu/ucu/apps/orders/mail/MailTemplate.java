@@ -4,8 +4,15 @@ package ua.edu.ucu.apps.orders.mail;
 public interface MailTemplate {
     Mail create(Client client);
 
-    /** "Hi Taras!" for clients under 18, otherwise "Dear Mr. Taras," / "Dear Ms. Olena,". TODO: implement. */
+    /** Age at which a client is addressed formally. */
+    int ADULT_AGE = 18;
+
+    /** "Hi Taras!" for clients under 18, otherwise "Dear Mr. Taras," / "Dear Ms. Olena,". */
     static String greeting(Client client) {
-        throw new UnsupportedOperationException("TODO");
+        if (client.getAge() < ADULT_AGE) {
+            return "Hi " + client.getName() + "!";
+        }
+        String title = client.getSex() == Sex.FEMALE ? "Ms." : "Mr.";
+        return "Dear " + title + " " + client.getName() + ",";
     }
 }
