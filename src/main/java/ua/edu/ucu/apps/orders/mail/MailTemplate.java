@@ -4,12 +4,9 @@ package ua.edu.ucu.apps.orders.mail;
 public interface MailTemplate {
     Mail create(Client client);
 
-    /** Age at which a client is addressed formally. */
-    int ADULT_AGE = 18;
-
     /** "Hi Taras!" for clients under 18, otherwise "Dear Mr. Taras," / "Dear Ms. Olena,". */
     static String greeting(Client client) {
-        if (client.getAge() < ADULT_AGE) {
+        if (client.getAge() < 18) {
             return "Hi " + client.getName() + "!";
         }
         String title = client.getSex() == Sex.FEMALE ? "Ms." : "Mr.";
